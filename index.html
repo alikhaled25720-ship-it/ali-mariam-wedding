@@ -594,7 +594,12 @@ const CONFIG = {
   function loop() { tick(); clearTimeout(tid); const ms = ((now() % 1000) + 1000) % 1000; tid = setTimeout(loop, 1000 - ms + 15); }
 
   /* ---------- details: calendar, maps, RSVP ---------- */
-  const pageUrl = () => { if (CONFIG.siteUrl) return CONFIG.siteUrl; const u = new URL(location.href); u.search = ""; u.hash = ""; return u.href; };
+  const canonical = (($('meta[property="og:url"]') || {}).content) || "";
+  const pageUrl = () => {   // in an embedded preview the frame's own address is useless, so share the real site
+    if (CONFIG.siteUrl) return CONFIG.siteUrl;
+    if (framed && canonical) return canonical;
+    const u = new URL(location.href); u.search = ""; u.hash = ""; return u.href;
+  };
   const stamp = ms => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const evStart = stamp(target), evEnd = stamp(target + CONFIG.durationHours * 36e5);
   const evTitle = `فرح ${G.ar} و${B.ar} 🤍 ${G.en} & ${B.en}'s Wedding`;
